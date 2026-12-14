@@ -9,6 +9,7 @@ import HomeView from '../Pages/HomeView';
 import QuizPage from '../features/Quiz/Components/QuizPage';
 import AuthPage from '../auth/AuthPage.jsx'; 
 import Landing from './Landing';
+import SettingsView from '../features/Settings/SettingsView';
 
 import commingSoon from "../../public/comming soon.png";
 import { useParams, useNavigate } from 'react-router-dom';
@@ -38,7 +39,7 @@ const AppRouter = () => {
       <Route path="/errors" element={isLoggedIn ? <ErrorsView /> : <Navigate to="/login" replace />} />
       <Route path="/profile" element={isLoggedIn ? <ProfileView /> : <Navigate to="/login" replace />} />
       <Route path="/chat" element={isLoggedIn ? <ChatView /> : <Navigate to="/login" replace />} />
-      <Route path="/settings" element={isLoggedIn ? <PlaceholderPage /> : <Navigate to="/login" replace />} />
+      <Route path="/settings" element={isLoggedIn ? <SettingsView /> : <Navigate to="/login" replace />} />
       <Route path="/help" element={isLoggedIn ? <PlaceholderPage /> : <Navigate to="/login" replace />} />
       <Route path="/quiz/:skillId" element={isLoggedIn ? <QuizRoute /> : <Navigate to="/login" replace />} />
 

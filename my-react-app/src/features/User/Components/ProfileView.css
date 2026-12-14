@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   gap: 32px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--slate-200);
   border-radius: 16px;
   padding: 40px;
@@ -44,7 +44,7 @@
   right: 0;
   width: 32px;
   height: 32px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--slate-200);
   border-radius: 50%;
   display: flex;
@@ -97,7 +97,7 @@
 }
 
 .stat-card {
-  background: white;
+  background: var(--surface);
   padding: 20px;
   border-radius: 12px;
   border: 1px solid var(--slate-200);
@@ -120,7 +120,7 @@
 
 /* ── PROGRESS BAR ── */
 .xp-progress-wrap {
-  background: white;
+  background: var(--surface);
   padding: 24px;
   border-radius: 12px;
   border: 1px solid var(--slate-200);
@@ -148,7 +148,7 @@
 }
 
 .edit-form {
-  background: white;
+  background: var(--surface);
   padding: 32px;
   border-radius: 16px;
   border: 1px solid var(--slate-200);
@@ -178,7 +178,7 @@
   padding: 10px 14px;
   border-radius: 8px;
   border: 1px solid var(--slate-200);
-  background: var(--white);
+  background: var(--surface);
   font-family: inherit;
   font-size: 14px;
   box-sizing: border-box;

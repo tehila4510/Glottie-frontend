@@ -1,3 +1,5 @@
+import { getSettings } from '../../Settings/settings';
+
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 
 const PREFERRED_VOICES = ['Google US English', 'Microsoft Aria', 'Samantha'];
@@ -13,7 +15,7 @@ export function speak(text, rate = 0.9) {
   // Blanks are read as a pause rather than "underscore underscore".
   const utterance = new SpeechSynthesisUtterance(text.replace(/_{2,}/g, ' ... '));
   utterance.lang = 'en-US';
-  utterance.rate = rate;
+  utterance.rate = rate * getSettings().speechRate;
 
   const voices = synth.getVoices();
   const voice =

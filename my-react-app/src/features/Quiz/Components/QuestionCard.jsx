@@ -1,3 +1,4 @@
+import { getSettings } from '../../Settings/settings';
 import { useEffect, useState } from 'react';
 import VolumeIcon from '@mui/icons-material/VolumeUpRounded';
 import SlowIcon from '@mui/icons-material/SlowMotionVideoRounded';
@@ -45,7 +46,7 @@ export default function QuestionCard({ question, answer, onAnswer, feedback }) {
       return;
     }
     const audio = new Audio(model.audioUrl);
-    audio.playbackRate = rate < 0.9 ? 0.75 : 1;
+    audio.playbackRate = (rate < 0.9 ? 0.75 : 1) * getSettings().speechRate;
     audio.play().catch(() => setAudioFailed(true));
   };
 

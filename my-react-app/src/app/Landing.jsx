@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Landing.css';
 
@@ -25,9 +26,26 @@ export default function Landing() {
   const navigate = useNavigate();
   const getStarted = () => navigate('/register');
   const logIn = () => navigate('/login');
+  const pageRef = useRef(null);
+
+  // Each .lp-reveal block slides in the first time it is scrolled into view
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.2, rootMargin: '0px 0px -10% 0px' },
+    );
+    pageRef.current.querySelectorAll('.lp-reveal').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="lp">
+    <div className="lp" ref={pageRef}>
       <header className="lp-header">
         <div className="lp-brand">
           <img src="/logo2.png" alt="" />
@@ -55,7 +73,7 @@ export default function Landing() {
       </ul>
 
       {FEATURES.map((f) => (
-        <section className="lp-feature" key={f.title}>
+        <section className="lp-feature lp-reveal" key={f.title}>
           <div>
             <h2>{f.title}</h2>
             <p>{f.text}</p>
@@ -64,7 +82,7 @@ export default function Landing() {
         </section>
       ))}
 
-      <section className="lp-final">
+      <section className="lp-final lp-reveal">
         <h2>Ready for your first lesson?</h2>
         <button className="lp-btn lp-btn-white" onClick={getStarted}>Get started</button>
       </section>

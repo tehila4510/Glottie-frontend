@@ -18,7 +18,7 @@
 
 /* ─── Cards ───────────────────────────────────────────────── */
 .card {
-  background: white;
+  background: var(--surface);
   padding: 24px;
   border-radius: 20px;
   border: 1px solid var(--slate-200);
@@ -96,7 +96,7 @@
   left: 50%;
   transform: translate(-50%, -10px);
   
-  background: white;
+  background: var(--surface);
   color: var(--purple);
   font-weight: 800;
   font-size: 13px;
