@@ -61,3 +61,42 @@
   .auth-bg { padding: 12px; }
   .auth-card { padding: 24px 18px; border: none; }
 }
+
+/* ── Sign-up form messages (these classes had no styles) ── */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.auth-card .form-input.error { border-color: var(--red); }
+.field-error { margin-top: 5px; font-size: 12px; font-weight: 700; color: var(--danger-text); }
+.alert { margin-bottom: 16px; padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; background: var(--slate-100); }
+.alert.error { background: var(--danger-bg); color: var(--danger-text); }
+.alert.success { background: var(--success-bg); color: var(--success-text); }
+
+/* ── Level picker ── */
+.level-section-title { font-size: 24px; }
+.level-options { gap: 10px; }
+.level-card { width: 100%; text-align: left; color: var(--text); padding: 12px 14px; border: 2px solid var(--slate-200); border-radius: 16px; box-shadow: 0 4px 0 var(--slate-200); transition: border-color 0.15s, background 0.15s; }
+.level-card:hover { transform: none; border-color: var(--purple-light); background: var(--white); }
+.level-card.selected { border-color: var(--purple); background: var(--purple-50); box-shadow: 0 4px 0 var(--purple); }
+.level-badge { background: color-mix(in srgb, var(--level) 18%, white); }
+.level-info { flex: 1; display: flex; flex-direction: column; }
+.level-number { font-size: 11px; font-weight: 900; text-transform: uppercase; color: var(--slate-400); white-space: nowrap; }
+.auth-card .btn-main:disabled { background: var(--slate-200); box-shadow: none; color: var(--slate-500); cursor: not-allowed; }
+.test-card { width: 100%; border: 2px solid var(--slate-200); background: var(--white); box-shadow: 0 4px 0 var(--slate-200); }
+
+/* ── Placement test ── */
+.test-progress-bar { height: 14px; border-radius: 10px; background: var(--slate-100); }
+.test-progress-fill { background: var(--green); border-radius: 10px; }
+.question-card { border: none; padding: 8px 0; font-size: 20px; }
+.answers-grid { grid-template-columns: 1fr; }
+.answer-btn { color: var(--text); border: 2px solid var(--slate-200); border-radius: 16px; box-shadow: 0 4px 0 var(--slate-200); }
+.answer-btn:disabled { cursor: default; }
+.answer-btn.correct { background: var(--success-bg); color: var(--success-text); border-color: var(--green); box-shadow: 0 4px 0 var(--green); }
+.answer-btn.wrong { background: var(--danger-bg); color: var(--danger-text); border-color: var(--red); box-shadow: 0 4px 0 var(--red); }
+.result-card { text-align: center; }
+.result-owl { width: 150px; }
+.result-title { font-family: 'Fredoka One', cursive; font-size: 28px; margin-bottom: 6px; }
+.result-level { margin: 18px 0; padding: 14px; border-radius: 16px; background: var(--purple-50); color: var(--purple-dark); font-weight: 900; font-size: 18px; }
+
+@media (max-width: 520px) {
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+  .level-number { display: none; }
+}

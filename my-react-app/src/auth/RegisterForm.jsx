@@ -125,7 +125,7 @@ export default function RegisterTab({ onNextStep }) {
       </div>
 
       <button className="btn-main" type="submit">
-        ✨ Continue →
+        Continue
       </button>
 
       <p style={{ textAlign: 'center', marginTop: 16, fontSize: 13, color: 'var(--text-muted)', fontWeight: 700 }}>

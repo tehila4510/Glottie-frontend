@@ -129,13 +129,13 @@ export default function AuthPage({ onAuthSuccess }) {
                 className={`auth-tab ${!isRegisterPath ? "active" : ""}`}
                 onClick={() => navigate("/login")}
               >
-                🔐 Login
+                Log in
               </button>
               <button
                 className={`auth-tab ${isRegisterPath ? "active" : ""}`}
                 onClick={() => navigate("/register")}
               >
-                ✨ Sign Up
+                Sign up
               </button>
             </div>
 

@@ -92,7 +92,7 @@ export default function LoginTab({ onAuthSuccess, setAlert }) {
       </div>
       
       <button className="btn-main" type="submit" disabled={isLoading}>
-        {isLoading ? 'Logging in...' : '🚀 Login to Glottie'}
+        {isLoading ? 'Logging in...' : 'Log in'}
       </button>
 
       <p style={{ textAlign: 'center', marginTop: 16, fontSize: 13, color: 'var(--text-muted)', fontWeight: 700 }}>
