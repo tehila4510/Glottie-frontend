@@ -1,0 +1,42 @@
+.lp { min-height: 100vh; background: var(--white); color: var(--text); }
+
+.lp-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; max-width: 1040px; margin: 0 auto; padding: 14px 24px; background: var(--white); }
+.lp-brand { display: flex; align-items: center; gap: 10px; font-family: 'Fredoka One', cursive; font-size: 26px; color: var(--purple); }
+.lp-brand img { width: 40px; }
+
+/* chunky buttons that sink when pressed */
+.lp-btn { display: block; width: 100%; max-width: 330px; padding: 15px 24px; border-radius: 16px; font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; transition: filter 0.15s; }
+.lp-btn:hover { filter: brightness(1.05); }
+.lp-btn:active { translate: 0 4px; box-shadow: none !important; }
+.lp-btn-main { background: var(--purple); color: var(--white); border: none; box-shadow: 0 4px 0 var(--purple-dark); }
+.lp-btn-white { background: var(--white); color: var(--purple); border: 2px solid var(--slate-200); box-shadow: 0 4px 0 var(--slate-200); }
+.lp-btn-small { width: auto; padding: 9px 20px; font-size: 13px; }
+
+.lp-hero { display: flex; align-items: center; justify-content: center; gap: 56px; max-width: 1040px; min-height: calc(100vh - 180px); margin: 0 auto; padding: 24px; }
+.lp-mascot { width: min(42vw, 400px); animation: lpFloat 4s ease-in-out infinite; }
+@keyframes lpFloat { 50% { translate: 0 -12px; } }
+.lp-hero-text { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 440px; text-align: center; }
+.lp-hero-text h1 { font-family: 'Fredoka One', cursive; font-weight: 400; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.25; margin-bottom: 16px; }
+
+.lp-skills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 32px; list-style: none; padding: 18px 24px; border-block: 2px solid var(--slate-100); }
+.lp-skills li { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 13px; text-transform: uppercase; color: var(--slate-500); }
+.lp-skills img { width: 36px; }
+
+.lp-feature { display: flex; align-items: center; justify-content: space-between; gap: 48px; max-width: 920px; margin: 0 auto; padding: 72px 24px; }
+.lp-feature:nth-of-type(odd) { flex-direction: row-reverse; }
+.lp-feature h2 { font-family: 'Fredoka One', cursive; font-weight: 400; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.2; color: var(--purple); margin-bottom: 14px; }
+.lp-feature p { max-width: 420px; font-size: 17px; font-weight: 600; line-height: 1.6; color: var(--slate-500); }
+.lp-feature img { width: min(36vw, 280px); }
+
+.lp-final { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 72px 24px; background: var(--purple); color: var(--white); text-align: center; }
+.lp-final h2 { font-family: 'Fredoka One', cursive; font-weight: 400; font-size: clamp(26px, 3.6vw, 40px); }
+.lp-final .lp-btn { border: none; box-shadow: 0 4px 0 var(--purple-light); }
+
+@media (max-width: 700px) {
+  .lp-hero { flex-direction: column; gap: 20px; }
+  .lp-mascot { width: 220px; }
+  .lp-feature, .lp-feature:nth-of-type(odd) { flex-direction: column-reverse; text-align: center; gap: 20px; padding: 44px 24px; }
+  .lp-feature img { width: 180px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .lp-mascot { animation: none; } }

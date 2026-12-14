@@ -14,9 +14,10 @@ import logo from "../../public/logo.png";
 import "./HomeView.css";
 import streak from "../../public/streak.png";
 import xp from "../../public/xp.png";
-import level from "../../public/level.png";
+import levelIcon from "../../public/level.png";
 
 import { SKILL_IMAGE_MAP } from "../utils/skillIcons"; 
+import { LEVELS } from "../utils/levels";
 
 export default function HomeView() {
   const [selectedSkill, setSelectedSkill] = useState(null);
@@ -69,6 +70,13 @@ export default function HomeView() {
     );
   }
 
+  const level = currentUser?.currentLevel || 1;
+  const levelInfo = LEVELS[level] || LEVELS[1];
+  const nextInfo = LEVELS[level + 1];
+  const levelPct = nextInfo
+    ? Math.max(0, Math.min(100, (((currentUser?.xp || 0) - levelInfo.minXp) / (nextInfo.minXp - levelInfo.minXp)) * 100))
+    : 100;
+
   return (
     <div className="page">
       <div className="g-blob g-blob-1" />
@@ -108,10 +116,16 @@ export default function HomeView() {
             <div className="stat-chip">
               <span>
                 {" "}
-                <img src={level} alt="logo" width="25px" />
+                <img src={levelIcon} alt="logo" width="25px" />
               </span>{" "}
               Level {currentUser?.currentLevel || 1}
             </div>
+          </div>
+          <div className="hero-level">
+            <div className="hero-level-track">
+              <div className="hero-level-fill" style={{ width: `${levelPct}%` }} />
+            </div>
+            <span>{!nextInfo ? "Max level" : levelPct >= 100 ? `Ready for level ${level + 1}!` : `${Math.round(levelPct)}% to level ${level + 1}`}</span>
           </div>
         </div>
         <div className="hero-owl">
@@ -122,14 +136,14 @@ export default function HomeView() {
       <div className="section-title">Choose a Skill</div>
 
       <div className="skills-grid">
-        {skillsWithStatus?.map((skill) => {
+        {skillsWithStatus?.map((skill, index) => {
           const meta = SKILL_METADATA[skill.name] || SKILL_METADATA.chat;
           const iconSrc = SKILL_IMAGE_MAP[skill.name] || SKILL_IMAGE_MAP.chat;
           return (
             <div
               key={skill.skillId}
               className={`skill-card-home ${!skill.unlocked ? "locked" : ""} ${selectedSkill?.skillId === skill.skillId ? "selected" : ""}`}
-              style={{ "--card-color": meta.color }}
+              style={{ "--card-color": meta.color, "--i": index }}
               onClick={() => skill.unlocked && setSelectedSkill(skill)}
               role="button"
               tabIndex={skill.unlocked ? 0 : -1}

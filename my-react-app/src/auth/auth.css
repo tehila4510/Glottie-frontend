@@ -45,3 +45,19 @@
 .answer-btn:hover { border-color:var(--purple); background:var(--bg3); }
 .answer-btn.correct { background:var(--green); color:var(--white); border-color:var(--green); }
 .answer-btn.wrong { background:var(--red); color:var(--white); border-color:var(--red); }
+
+/* ── Friendly flat style, matching the opening page ── */
+.auth-bg { background: var(--white); overflow: auto; }
+.auth-card { box-shadow: none; border: 2px solid var(--slate-200); border-radius: 24px; }
+.auth-logo { margin-bottom: 16px; }
+.auth-home { background: none; border: none; cursor: pointer; }
+.auth-tabs { background: var(--slate-100); }
+.auth-card .form-input { background: var(--slate-50); border: 2px solid var(--slate-200); }
+.auth-card .form-input:focus { border-color: var(--purple); background: var(--white); }
+.auth-card .btn-main { background: var(--purple); border-radius: 16px; box-shadow: 0 4px 0 var(--purple-dark); }
+.auth-card .btn-main:active { translate: 0 4px; box-shadow: none; }
+
+@media (max-width: 520px) {
+  .auth-bg { padding: 12px; }
+  .auth-card { padding: 24px 18px; border: none; }
+}
