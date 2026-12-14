@@ -1,130 +1,154 @@
 import { useEffect, useState } from 'react';
-import home from "../../../../public/home.png";
-import xp from "../../../../public/xp.png";
-import '../styles/quizResult.css'; 
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import TrophyIcon from '@mui/icons-material/EmojiEventsRounded';
+import StarIcon from '@mui/icons-material/StarRounded';
+import RetryIcon from '@mui/icons-material/ReplayRounded';
+import CheckIcon from '@mui/icons-material/CheckCircleRounded';
+import CloseIcon from '@mui/icons-material/CancelRounded';
+import TimeIcon from '@mui/icons-material/ScheduleRounded';
+import XpIcon from '@mui/icons-material/BoltRounded';
+import '../styles/quizResult.css';
 
-function ScoreRing({ score }) {
-  const r = 56;
-  const circ = 2 * Math.PI * r;
-  const pct = Math.min(Math.max(score, 0), 100);
+const TIERS = [
+  { min: 90, tone: 'gold', Icon: TrophyIcon, title: 'Outstanding!', text: 'You really know this material.' },
+  { min: 70, tone: 'green', Icon: StarIcon, title: 'Great job!', text: 'Solid work. Keep this pace.' },
+  { min: 0, tone: 'purple', Icon: RetryIcon, title: 'Keep practicing', text: 'Every round makes you stronger.' },
+];
 
-  const color = 
-    pct >= 80 ? '#10b981' : 
-    pct >= 60 ? '#f59e0b' : 
-    '#f43f5e';
+const RADIUS = 66;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
+// Counts from 0 up to the target, so the numbers land rather than just appear.
+function useCountUp(target, duration = 900) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    let frame;
+    let start;
+    const step = (now) => {
+      start ??= now;
+      const t = Math.min((now - start) / duration, 1);
+      setValue(Math.round(target * (1 - (1 - t) ** 3)));
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target, duration]);
+  return value;
+}
+
+function formatDuration(minutes) {
+  if (minutes == null) return '—';
+  const seconds = Math.round(minutes * 60);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function Confetti() {
+  const [dots] = useState(() =>
+    Array.from({ length: 36 }, (_, i) => ({
+      left: `${Math.random() * 100}%`,
+      background: ['#7B5EFF', '#3B8FFF', '#FFB800', '#22C67A', '#FF5C7A', '#FF8C42'][i % 6],
+      animationDelay: `${Math.random() * 0.8}s`,
+      animationDuration: `${1.8 + Math.random() * 1.6}s`,
+    })),
+  );
   return (
-    <div className="score-ring-wrap">
-      <svg width="140" height="140" viewBox="0 0 140 140">
-        <circle fill="none" stroke="#f1f5f9" strokeWidth="10" cx="70" cy="70" r={r} />
-        <circle
-          fill="none" stroke={color} strokeWidth="10" strokeLinecap="round"
-          cx="70" cy="70" r={r}
-          strokeDasharray={circ}
-          strokeDashoffset={circ * (1 - pct / 100)}
-          transform="rotate(-90 70 70)"
-          style={{ transition: 'stroke-dashoffset 1.5s cubic-bezier(0.34,1.56,0.64,1)' }}
-        />
-        <text x="70" y="65" textAnchor="middle" dominantBaseline="middle" className="score-ring-label"
-          style={{ fontSize: 28, fill: '#0f172a', fontWeight: 900, fontFamily: 'Inter' }}>
-          {pct}%
-        </text>
-        <text x="70" y="90" textAnchor="middle"
-          style={{ fontSize: 10, fill: '#64748b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          Final Score
-        </text>
-      </svg>
+    <div className="qr-confetti" aria-hidden="true">
+      {dots.map((style, i) => <span key={i} style={style} />)}
     </div>
   );
 }
 
-
-function Confetti() {
-  const [dots] = useState(() =>
-    Array.from({ length: 20 }, (_, i) => ({
-      id: i,
-      left:  `${Math.random() * 100}%`,
-      color: ['#7B5EFF','#3B8FFF','#FFB800','#22C67A','#FF5C7A','#FF8C42'][i % 6],
-      delay: `${Math.random() * 1}s`,
-      dur:   `${1.5 + Math.random() * 1.5}s`,
-    }))
-  );
+function Stat({ icon, tone, value, label }) {
   return (
-    <>
-      {dots.map((d) => (
-        <div key={d.id} className="confetti-dot"
-          style={{ left: d.left, background: d.color, animationDelay: d.delay, animationDuration: d.dur }}
-        />
-      ))}
-    </>
+    <div className={`qr-stat qr-stat--${tone}`}>
+      {icon}
+      <strong>{value}</strong>
+      <span>{label}</span>
+    </div>
   );
 }
 
 export default function QuizResult({ result, correctCount, totalQuestions, onHome, onPlayAgain }) {
-  const [xpAnimated, setXpAnimated] = useState(0);
-  const score = result?.score || 0;
-  const xpGained = result?.xp || 0;
-  const duration = result?.durationInMinutes ? `${Math.round(result.durationInMinutes)} min` : '—';
+  const navigate = useNavigate();
+  const hearts = useSelector((state) => state.user.currentUser?.hearts);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setXpAnimated(xpGained), 300);
-    return () => clearTimeout(timer);
-  }, [xpGained]);
+  const accuracy = totalQuestions ? Math.round((correctCount / totalQuestions) * 100) : 0;
+  const wrong = totalQuestions - correctCount;
+  const xpGained = result?.xp ?? 0;
+  const { tone, Icon, title, text } = TIERS.find((tier) => accuracy >= tier.min);
 
-  const isGood = score >= 70;
-  const isPerfect = score >= 90;
+  const shownAccuracy = useCountUp(accuracy);
+  const shownXp = useCountUp(xpGained);
+  const shownScore = useCountUp(result?.score ?? 0);
 
   return (
-    <div className="result-wrapper">
-      {(isPerfect || isGood) && <Confetti />}
+    <div className="qr-page">
+      {accuracy >= 70 && <Confetti />}
 
-      <div className="result-card">
-        <span className="result-owl">{isPerfect ? '🥇' : '🎉'}</span>
-        <div className="result-title">
-          {isPerfect ? 'Outstanding!' : isGood ? 'Great Job!' : 'Keep it up!'}
-        </div>
-        <div className="result-subtitle">
-          {isPerfect ? "You've mastered this lesson!" : "You're making great progress!"}
-        </div>
+      <section className="qr-card">
+        <header className={`qr-hero qr-hero--${tone}`}>
+          <span className="qr-badge"><Icon /></span>
+          <h1>{title}</h1>
+          <p>{text}</p>
+        </header>
 
-        <ScoreRing score={score} />
+        <div className="qr-body">
+          <div className={`qr-ring qr-ring--${tone}`} role="img" aria-label={`${accuracy}% correct`}>
+            <svg viewBox="0 0 160 160">
+              <circle className="qr-ring-track" cx="80" cy="80" r={RADIUS} />
+              <circle
+                className="qr-ring-value"
+                cx="80" cy="80" r={RADIUS}
+                strokeDasharray={CIRCUMFERENCE}
+                strokeDashoffset={CIRCUMFERENCE * (1 - shownAccuracy / 100)}
+              />
+            </svg>
+            <div>
+              <strong>{shownAccuracy}%</strong>
+              <span>{correctCount} of {totalQuestions}</span>
+            </div>
+          </div>
 
-        <div className="result-stats">
-          <div className="result-stat">
-            <div className="r-val">{correctCount}</div>
-            <div className="r-lbl">Correct</div>
-          </div>
-          <div className="result-stat">
-            <div className="r-val">{totalQuestions - correctCount}</div>
-            <div className="r-lbl">Wrong</div>
-          </div>
-          <div className="result-stat">
-            <div className="r-val">{duration}</div>
-            <div className="r-lbl">Time</div>
-          </div>
-        </div>
+          {result?.score != null && (
+            <div className="qr-score">
+              <div>
+                <strong>Score</strong>
+                <span>Weighted by question level and speed</span>
+              </div>
+              <b>{shownScore}<small>/100</small></b>
+            </div>
+          )}
 
-        <div className="xp-gained-wrap">
-          <div className="xp-gained-label">
-            <span><img src={xp} alt="xp" width="18px" /> XP Earned</span>
-            <span style={{ color: '#4f46e5' }}>+{xpGained} XP</span>
+          <div className="qr-stats">
+            <Stat icon={<CheckIcon />} tone="green" value={correctCount} label="Correct" />
+            <Stat icon={<CloseIcon />} tone="red" value={wrong} label="Wrong" />
+            <Stat icon={<TimeIcon />} tone="blue" value={formatDuration(result?.durationInMinutes)} label="Time" />
+            <Stat icon={<XpIcon />} tone="gold" value={`+${shownXp}`} label="XP" />
           </div>
-          <div className="xp-bar-outer">
-            <div className="xp-bar-inner" style={{ width: `${Math.min((xpAnimated / 50) * 100, 100)}%` }} />
-          </div>
-        </div>
 
-        <div className="result-actions">
-          <button className="result-home-btn" onClick={onHome}>
-            <img src={home} alt="home" width="20px" style={{filter: 'invert(1)'}} /> Back to Home
-          </button>
-          {onPlayAgain && (
-            <button className="result-again-btn" onClick={onPlayAgain}>
-              🔄 Try Again
+          {xpGained === 0 && totalQuestions < 10 && (
+            <p className="qr-note">XP is awarded when you complete all 10 questions.</p>
+          )}
+
+          <div className="qr-actions">
+            {onPlayAgain && hearts !== 0 && (
+              <button type="button" className="qr-btn qr-btn--primary" onClick={onPlayAgain}>Play again</button>
+            )}
+            <button type="button" className={`qr-btn ${hearts === 0 ? 'qr-btn--primary' : ''}`} onClick={onHome}>
+              Back to home
+            </button>
+          </div>
+
+          {hearts === 0 && <p className="qr-note">You're out of hearts. They refill every two hours.</p>}
+
+          {wrong > 0 && (
+            <button type="button" className="qr-link" onClick={() => navigate('/errors')}>
+              Review my mistakes
             </button>
           )}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
