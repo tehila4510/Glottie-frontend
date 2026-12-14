@@ -1,51 +1,38 @@
+import CheckIcon from '@mui/icons-material/CheckCircleRounded';
+import CloseIcon from '@mui/icons-material/CancelRounded';
 
-const CORRECT_EMOJIS  = ['🎉', '⭐', '🔥', '💪', '🦉', '✨'];
-const WRONG_EMOJIS    = ['😅', '🤔', '💡', '📚', '🧠'];
-
-const CORRECT_TITLES  = ['Excellent!', 'Amazing!', 'You got it!', 'Correct!', 'Brilliant!'];
-const WRONG_TITLES    = ['Not quite!', 'Almost!', 'Keep trying!', 'Good effort!'];
-
-function randomFrom(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-export default function AnswerFeedback({ feedback, onNext, isLastQuestion }) {
-  if (!feedback) return null;
-
-  const isCorrect = feedback.isCorrect;
-  const emoji     = isCorrect ? randomFrom(CORRECT_EMOJIS) : randomFrom(WRONG_EMOJIS);
-  const title     = isCorrect ? randomFrom(CORRECT_TITLES) : randomFrom(WRONG_TITLES);
+// The bar at the bottom of the quiz: "Check" first, then the verdict and "Continue".
+export default function AnswerFeedback({ feedback, canSubmit, busy, isLast, onSubmit, onNext }) {
+  const tone = feedback ? (feedback.isCorrect ? 'is-correct' : 'is-wrong') : '';
 
   return (
-    <>
-      {/* פאנל פידבק */}
-      <div className={`feedback-panel ${isCorrect ? 'correct' : 'wrong'}`}>
-        <div className="feedback-emoji">{emoji}</div>
-        <div className="feedback-content">
-          <div className="feedback-title">{title}</div>
-
-          {feedback.feedbackMessage && (
-            <div className="feedback-msg">{feedback.feedbackMessage}</div>
-          )}
-
-          {!isCorrect && feedback.correctAnswerText && (
-            <div className="feedback-correct-answer">
-              ✅ Correct answer: <span>{feedback.correctAnswerText}</span>
-            </div>
+    <footer className={`qz-footer ${tone}`}>
+      <div className="qz-footer-inner">
+        <div className="qz-verdict" role="status">
+          {feedback && (
+            <>
+              {feedback.isCorrect ? <CheckIcon fontSize="large" /> : <CloseIcon fontSize="large" />}
+              <div>
+                <strong>{feedback.isCorrect ? 'Correct' : 'Not quite'}</strong>
+                {feedback.isCorrect && feedback.feedbackMessage && <p>{feedback.feedbackMessage}</p>}
+                {!feedback.isCorrect && feedback.correctAnswerText && (
+                  <p>Correct answer: <b dir="auto">{feedback.correctAnswerText}</b></p>
+                )}
+              </div>
+            </>
           )}
         </div>
-      </div>
 
-      <button
-        className={`quiz-next-btn ${isCorrect ? 'correct' : 'wrong'}`}
-        onClick={onNext}
-      >
-        {isLastQuestion
-          ? '🏁 See Results!'
-          : isCorrect
-            ? '→ Next Question'
-            : '→ Keep Going'}
-      </button>
-    </>
+        {feedback ? (
+          <button type="button" className="qz-action" onClick={onNext} disabled={busy} autoFocus>
+            {isLast ? 'See results' : 'Continue'}
+          </button>
+        ) : (
+          <button type="button" className="qz-action" onClick={onSubmit} disabled={!canSubmit || busy}>
+            {busy ? 'Checking...' : 'Check'}
+          </button>
+        )}
+      </div>
+    </footer>
   );
 }

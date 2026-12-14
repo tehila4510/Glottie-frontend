@@ -37,11 +37,11 @@ export default function PlacementTest({ onComplete, onBack }) {
         const lv = LEVELS[level - 1];
         return (
             <div className="result-card">
-                <div className="result-owl">🦉</div>
-                <div className="result-title">Test Complete! 🎉</div>
+                <img className="result-owl" src="/logo.png" alt="" />
+                <div className="result-title">Test complete!</div>
                 <p>You answered {score} out of {total} correctly</p>
                 <div className="result-level">{lv.emoji} Level {level} — {lv.name}</div>
-                <button className="btn-main" onClick={() => onComplete(level)}>🚀 Start Learning!</button>
+                <button className="btn-main" onClick={() => onComplete(level)}>Start learning</button>
                 <button className="btn-outline" onClick={onBack}>← Back</button>
             </div>
         );

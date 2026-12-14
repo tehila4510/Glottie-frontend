@@ -37,7 +37,7 @@
 }
 
 .ev-count-pill {
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--slate-200);
   color: var(--slate-900);
   font-weight: 700;
@@ -57,7 +57,7 @@
 
 /* ── Card ── */
 .ev-card {
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--slate-200);
   border-radius: 12px; 
   padding: 24px;

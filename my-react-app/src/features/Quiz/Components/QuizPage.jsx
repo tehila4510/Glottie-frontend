@@ -25,7 +25,8 @@ import QuizProgress from "./QuizProgress";
 import AnswerFeedback from "./AnswerFeedback";
 import QuizResult from "./QuizResult";
 import GameOverDialog from "./GameOverDialog";
-import QuestionFactory from "./QuestionFactory";
+import QuestionCard from "./QuestionCard";
+import OutOfHearts from "./OutOfHearts";
 
 import "../styles/quizStyles.css";
 
@@ -46,9 +47,12 @@ export default function QuizPage({ onClose }) {
     sessionResult,
   } = useSelector((state) => state.quiz);
 
-  const [selectedOption, setSelectedOption] = useState(null);
-  const [userTypedAnswer, setUserTypedAnswer] = useState("");
+  const [answer, setAnswer] = useState(null);
   const [isGameOverOpen, setIsGameOverOpen] = useState(false);
+  const [error, setError] = useState("");
+  const [outOfHearts, setOutOfHearts] = useState(false);
+  const [loadingNext, setLoadingNext] = useState(false);
+  const [attempt, setAttempt] = useState(1);
 
   const [startSession] = useStartSessionMutation();
   const [endSession] = useEndSessionMutation();
@@ -57,131 +61,125 @@ export default function QuizPage({ onClose }) {
   const [loseHeart] = useLoseHeartMutation();
   const [getUser] = useLazyGetUserQuery();
 
-  const hasInitialized = useRef(false);
+  const startedAttempt = useRef(0);
   const sessionIdRef = useRef(sessionId);
-  
-  
-  const speak = useCallback((text) => {
-  if (!text) return;    
-  
-  window.speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-US";
-  utterance.rate = 0.9; 
-
-  const voices = window.speechSynthesis.getVoices();
-  const naturalVoice = voices.find(v => 
-    v.name.includes("Google US English") || v.name.includes("Samantha") || v.name.includes("Microsoft Aria")
-  );
-  
-  if (naturalVoice) utterance.voice = naturalVoice;
-
-  window.speechSynthesis.speak(utterance);
-}, []);
-
-useEffect(() => {
-  if (phase === "question" && question?.questionText) {
-    speak(question.questionText);
-  }
-}, [question, phase, speak]); 
-
-useEffect(() => {
-    sessionIdRef.current = sessionId;
-  }, [sessionId]);
+  // The parent passes a new onClose on every render, so it is kept in a ref
+  // to stop it from restarting the quiz in the middle.
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    const handleBeforeUnload = (e) => {
-      if (phase === "question" || phase === "feedback") {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    };
+    sessionIdRef.current = sessionId;
+    onCloseRef.current = onClose;
+  }, [sessionId, onClose]);
 
+  const inProgress = phase === "question" || phase === "feedback";
+
+  useEffect(() => {
+    if (!inProgress) return;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [phase]);
+  }, [inProgress]);
 
   const finishSession = useCallback(
     async (sid) => {
+      setIsGameOverOpen(false);
       try {
-        const targetSid = sid || sessionIdRef.current;
-        const result = await endSession(targetSid).unwrap();
+        const result = await endSession(sid || sessionIdRef.current).unwrap();
         const updatedUser = await getUser(currentUser.userId).unwrap();
         dispatch(updateCurrentUser(updatedUser));
         dispatch(setQuizResult(result));
       } catch (err) {
         console.error("Failed to finish session", err);
-        onClose();
+        onCloseRef.current();
       }
     },
-    [endSession, dispatch, onClose, currentUser.userId, getUser],
+    [endSession, dispatch, currentUser.userId, getUser],
   );
+
   const loadNextQuestion = useCallback(
     async (sid) => {
-      setSelectedOption(null);
-      setUserTypedAnswer("");
-
+      setLoadingNext(true);
       try {
-        const currentSid = sid || sessionIdRef.current;
         const q = await fetchNext({
-          sessionId: currentSid,
+          sessionId: sid,
           skillId: Number(paramSkillId),
         }).unwrap();
-
-        if (!q) return finishSession(currentSid);
+        setAnswer(null);
         dispatch(setNextQuestion(q));
       } catch (err) {
-        console.error("Failed to load next question", err);
-        finishSession(sid || sessionIdRef.current);
+        // 404 means there are no more questions in this skill.
+        if (err?.status === 404) await finishSession(sid);
+        else {
+          console.error("Failed to load next question", err);
+          setError("We couldn't load the next question. Check your connection and try again.");
+        }
+      } finally {
+        setLoadingNext(false);
       }
     },
     [paramSkillId, fetchNext, finishSession, dispatch],
   );
 
   useEffect(() => {
-    if (hasInitialized.current) return;
-    hasInitialized.current = true;
+    if (startedAttempt.current === attempt) return;
+    startedAttempt.current = attempt;
 
     const init = async () => {
       try {
         const sid = await startSession().unwrap();
         dispatch(startNewQuiz(sid));
+        // Hearts refill on the server, so the number shown may be out of date.
+        getUser(currentUser.userId)
+          .unwrap()
+          .then((user) => dispatch(updateCurrentUser(user)))
+          .catch(() => {});
         await loadNextQuestion(sid);
       } catch (err) {
+        if (err?.status === 403) {
+          dispatch(updateCurrentUser({ hearts: 0 }));
+          setOutOfHearts(true);
+          return;
+        }
         console.error("Failed to start session", err);
+        setError("We couldn't start the quiz. Make sure the server is running and try again.");
       }
     };
 
     init();
-    return () => dispatch(resetQuiz());
-  }, [startSession, loadNextQuestion, dispatch]);
+  }, [attempt, startSession, loadNextQuestion, dispatch, getUser, currentUser.userId]);
+
+  useEffect(() => () => { dispatch(resetQuiz()); }, [dispatch]);
+
+  const restart = () => {
+    setError("");
+    setOutOfHearts(false);
+    setAnswer(null);
+    dispatch(resetQuiz());
+    setAttempt((n) => n + 1);
+  };
 
   const handleAttemptClose = () => {
-    if (phase === "question" || phase === "feedback") {
-      const confirmExit = window.confirm(
-        "Are you sure you want to leave? All your progress in this quiz will be lost.",
-      );
-      if (confirmExit) {
-        onClose();
-      }
-    } else {
+    if (!inProgress || window.confirm("Are you sure you want to leave? All your progress in this quiz will be lost.")) {
       onClose();
     }
   };
 
   const handleSubmit = async () => {
-    const userAnswerText = selectedOption
-      ? selectedOption.optionText
-      : userTypedAnswer;
-    const selectedOptionId = selectedOption ? selectedOption.optionId : 0;
+    if (!answer || submitting) return;
+    setError("");
+
     const dto = {
       answerRecordId: question.answerRecordId,
       userId: currentUser.userId,
       questionId: question.questionId,
       sessionId,
-      userAnswerText: userAnswerText,
-      selectedOptionId: selectedOptionId,
+      userAnswerText: answer.text,
+      selectedOptionId: answer.optionId ?? 0,
+      selectedOptionIds: answer.optionIds,
     };
 
     try {
@@ -194,15 +192,31 @@ useEffect(() => {
       }
     } catch (err) {
       console.error("Error submitting answer:", err);
+      setError("Your answer wasn't sent. Please try again.");
     }
   };
-  const handlePlayAgain = () => {
-    hasInitialized.current = false;
-    dispatch(resetQuiz());
+
+  const isLast = questionCount >= MAX_QUESTIONS;
+  const handleNext = () => {
+    if (loadingNext) return;
+    setError("");
+    if (isLast) finishSession();
+    else loadNextQuestion(sessionId);
   };
-  const handleType = useCallback((val) => {
-    setUserTypedAnswer(val);
-  }, []);
+
+  // Enter checks the answer / moves on. Focused buttons already handle it themselves.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== "Enter" || e.repeat || isGameOverOpen) return;
+      if (e.target.closest?.("button, a")) return;
+      if (phase === "question") handleSubmit();
+      else if (phase === "feedback") handleNext();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  if (outOfHearts) return <OutOfHearts onHome={onClose} />;
 
   if (phase === "result") {
     return (
@@ -211,58 +225,54 @@ useEffect(() => {
         correctCount={correctCount}
         totalQuestions={questionCount}
         onHome={onClose}
-        onPlayAgain={handlePlayAgain}
+        onPlayAgain={restart}
       />
     );
   }
 
+  const showQuestion = inProgress && question;
+  const feedbackShown = phase === "feedback" ? feedback : null;
+
   return (
-    <div className="quiz-wrapper">
+    <div className="qz-page">
       <QuizProgress
         current={questionCount}
+        answered={phase === "feedback" ? questionCount : Math.max(questionCount - 1, 0)}
         total={MAX_QUESTIONS}
         hearts={currentUser?.hearts ?? 0}
         onClose={handleAttemptClose}
       />
 
-      {phase === "loading" ? (
-        <div className="quiz-loading">
-          <div className="quiz-spinner" />
-        </div>
-      ) : (
-        <>
-          <QuestionFactory
+      <div className="qz-body">
+        {error && (
+          <div className="qz-error" role="alert">
+            <span>{error}</span>
+            {!showQuestion && <button type="button" className="qz-link" onClick={restart}>Try again</button>}
+          </div>
+        )}
+
+        {showQuestion ? (
+          <QuestionCard
+            key={question.answerRecordId ?? question.questionId}
             question={question}
-            selectedOption={selectedOption}
-            onSelect={setSelectedOption}
-            userTypedAnswer={userTypedAnswer}
-            onType={handleType}
-            submitted={phase === "feedback"}
-            feedback={feedback}
-            onSpeak={speak}
+            answer={answer}
+            onAnswer={setAnswer}
+            feedback={feedbackShown}
           />
+        ) : (
+          !error && <div className="loading-spinner" aria-label="Loading" />
+        )}
+      </div>
 
-          {phase === "question" && (
-            <button
-              className="quiz-submit-btn"
-              disabled={submitting || (!selectedOption && !userTypedAnswer)}
-              onClick={handleSubmit}
-            >
-              {submitting ? "Checking..." : "✅ Submit Answer"}
-            </button>
-          )}
-
-          {phase === "feedback" && (
-            <AnswerFeedback
-              feedback={feedback}
-              onNext={() =>
-                questionCount >= MAX_QUESTIONS
-                  ? finishSession()
-                  : loadNextQuestion(sessionId, questionCount)
-              }
-            />
-          )}
-        </>
+      {showQuestion && (
+        <AnswerFeedback
+          feedback={feedbackShown}
+          canSubmit={Boolean(answer)}
+          busy={submitting || loadingNext}
+          isLast={isLast}
+          onSubmit={handleSubmit}
+          onNext={handleNext}
+        />
       )}
 
       <GameOverDialog open={isGameOverOpen} onConfirm={() => finishSession()} />

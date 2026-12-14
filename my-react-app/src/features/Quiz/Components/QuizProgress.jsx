@@ -1,30 +1,19 @@
-export default function QuizProgress({ current, total, onClose, hearts = 5 }) {
-  const pct = total > 0 ? Math.round((current / total) * 100) : 0;
+import CloseIcon from '@mui/icons-material/CloseRounded';
+import HeartIcon from '@mui/icons-material/FavoriteRounded';
 
+export default function QuizProgress({ current, answered, total, onClose, hearts }) {
   return (
-    <div className="quiz-header">
-      <button className="quiz-close-btn" onClick={onClose} title="Exit quiz">
-        ✕
+    <header className="qz-header">
+      <button type="button" className="qz-close" onClick={onClose} aria-label="Exit quiz" title="Exit quiz">
+        <CloseIcon />
       </button>
-      <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
-        {Array.from({ length: 5 }, (_, i) => (
-          <span key={i} style={{ fontSize: 20, opacity: i < hearts ? 1 : 0.2 }}>
-            ❤️
-          </span>
-        ))}
+      <div className="qz-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answered}>
+        <div className="qz-progress-fill" style={{ width: `${(answered / total) * 100}%` }} />
       </div>
-      <div className="quiz-progress-wrap">
-        <div className="quiz-progress-bar">
-          <div className="quiz-progress-fill" style={{ width: `${pct}%` }} />
-        </div>
-        <div className="quiz-progress-text">
-          <span>
-            Question {current} of {total || "?"}
-          </span>
-
-          <span>{pct}%</span>
-        </div>
-      </div>
-    </div>
+      <span className="qz-count">{current}/{total}</span>
+      <span className="qz-hearts" aria-label={`${hearts} hearts left`}>
+        <HeartIcon fontSize="small" /> {hearts}
+      </span>
+    </header>
   );
 }

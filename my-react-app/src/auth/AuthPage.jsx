@@ -13,7 +13,6 @@ import LevelPicker from "./LevelPicker";
 import logo from "../../public/logo.png";
 
 import "./auth.css";
-import Landing from "../app/Landing";
 
 export default function AuthPage({ onAuthSuccess }) {
   const dispatch = useDispatch();
@@ -28,7 +27,7 @@ export default function AuthPage({ onAuthSuccess }) {
   const [alert, setAlert] = useState(null);
 
   const [registerUser, { isLoading: registering }] = useRegisterUserMutation();
-  const [step, setStep] = useState("landing");
+  const [step, setStep] = useState("form");
 
   // Reset the form state whenever the route changes (including the first render).
   const [syncedPath, setSyncedPath] = useState(null);
@@ -116,20 +115,10 @@ export default function AuthPage({ onAuthSuccess }) {
     <div className="auth-bg">
       <div className="auth-card">
 
-      {step === "landing" && (
-          <Landing 
-            onGetStarted={() => setStep("form")} 
-            onLogin={() => {
-              navigate("/login"); 
-              setStep("form");
-            }} 
-          />
-        )}
         <div className="auth-logo">
-          <span className="auth-owl">
-            {" "}
-            <img src={logo} alt="logo" width="150px" />
-          </span>
+          <button type="button" className="auth-home" onClick={() => navigate("/")} aria-label="Back to the opening page">
+            <img src={logo} alt="Glottie" width="120px" />
+          </button>
         </div>
 
         {/* ─── Step: FORM ─── */}
@@ -140,13 +129,13 @@ export default function AuthPage({ onAuthSuccess }) {
                 className={`auth-tab ${!isRegisterPath ? "active" : ""}`}
                 onClick={() => navigate("/login")}
               >
-                🔐 Login
+                Log in
               </button>
               <button
                 className={`auth-tab ${isRegisterPath ? "active" : ""}`}
                 onClick={() => navigate("/register")}
               >
-                ✨ Sign Up
+                Sign up
               </button>
             </div>
 

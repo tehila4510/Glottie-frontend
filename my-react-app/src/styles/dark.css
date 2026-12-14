@@ -1,0 +1,44 @@
+/* ── DARK MODE: the same variable names, darker values ── */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: #1f1b36;
+  --surface-alt: #252040;
+  --bg: #131022;
+  --bg3: #2b2550;
+  --text: #f1efff;
+  --text-muted: #aaa3cf;
+  --border: rgba(176, 158, 255, 0.2);
+  --purple-50: #2d2658;
+  --blue-light: #1f2c4d;
+  --green-light: #143326;
+  --red-light: #3b1d2a;
+  --indigo-50: #262a52;
+  --success-text: #4ade80;
+  --success-bg: #143326;
+  --danger-text: #ff8a8a;
+  --danger-bg: #3b1d24;
+  --slate-50: #252040;
+  --slate-100: #2b2648;
+  --slate-200: #39335c;
+  --slate-300: #4d4674;
+  --slate-400: #8f89b3;
+  --slate-500: #aaa5c9;
+  --slate-600: #c4c0dd;
+  --slate-800: #e6e4f5;
+  --slate-900: #f5f4ff;
+}
+[data-theme='dark'] body { background: radial-gradient(900px 500px at 100% 0, #241d47, transparent), var(--bg); background-attachment: fixed; }
+[data-theme='dark'] .topbar { background: rgba(31, 27, 54, 0.75); }
+[data-theme='dark'] .sidebar { background: rgba(31, 27, 54, 0.9); }
+[data-theme='dark'] .topbar-streak { background: #3a2a1e; }
+[data-theme='dark'] .is-correct .qz-verdict { color: #6ee7a8; }
+[data-theme='dark'] .is-wrong .qz-verdict { color: #ff9db1; }
+
+/* ── OTHER SETTINGS ── */
+[data-text='large'] .page { zoom: 1.12; }
+[data-particles='off'] .particles { display: none; }
+[data-motion='reduced'] *, [data-motion='reduced'] *::before, [data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition: none !important;
+}

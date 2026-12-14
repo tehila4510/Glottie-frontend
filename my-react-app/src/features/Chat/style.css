@@ -15,7 +15,7 @@
     display: flex;
     align-items: center;
     padding: 16px 32px;
-    background: var(--white);
+    background: var(--surface);
     border-bottom: 1px solid var(--slate-200);
     flex-shrink: 0;
   }
@@ -108,7 +108,7 @@
   }
 
   .msg-bubble.model {
-    background: var(--white);
+    background: var(--surface);
     color: var(--slate-800);
     border: 1px solid var(--slate-200);
     border-top-left-radius: 2px;
@@ -130,7 +130,7 @@
   /* ─── INPUT AREA ─── */
   .chat-input-area {
     padding: 20px 32px;
-    background: var(--white);
+    background: var(--surface);
     border-top: 1px solid var(--slate-200);
   }
 
@@ -145,7 +145,7 @@
   }
 
   .chat-input-row:focus-within {
-    background: var(--white);
+    background: var(--surface);
     border-color: var(--indigo-500);
     box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
   }

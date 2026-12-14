@@ -1,5 +1,9 @@
 import { StrictMode } from 'react'
 import './index.css'
+import './styles/dark.css'
+import { applySettings } from './features/Settings/settings'
+
+applySettings()
 import GlottieApp from './app/GlottieApp.jsx'
 import { Provider } from 'react-redux';
 import { store } from './app/store';
