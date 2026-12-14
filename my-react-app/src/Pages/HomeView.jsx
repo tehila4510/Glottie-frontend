@@ -128,9 +128,19 @@ export default function HomeView() {
           return (
             <div
               key={skill.skillId}
-              className={`skill-card-home ${!skill.unlocked ? "locked" : ""}`}
+              className={`skill-card-home ${!skill.unlocked ? "locked" : ""} ${selectedSkill?.skillId === skill.skillId ? "selected" : ""}`}
               style={{ "--card-color": meta.color }}
               onClick={() => skill.unlocked && setSelectedSkill(skill)}
+              role="button"
+              tabIndex={skill.unlocked ? 0 : -1}
+              aria-disabled={!skill.unlocked}
+              aria-pressed={selectedSkill?.skillId === skill.skillId}
+              onKeyDown={(e) => {
+                if (skill.unlocked && (e.key === "Enter" || e.key === " ")) {
+                  e.preventDefault();
+                  setSelectedSkill(skill);
+                }
+              }}
             >
               <div className="skill-icon-home">
                 <img src={iconSrc} alt={skill.name} />

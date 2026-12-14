@@ -87,7 +87,7 @@
   transform: translateY(-1px);
 }
 
-.hero-owl { flex-shrink: 0; }
+.hero-owl { flex-shrink: 0; animation: owlBob 3s ease-in-out infinite; }
 .hero-owl img { width: 100px; height: auto; }
 
 /* ── SKILLS GRID ────────────────────────── */
@@ -197,4 +197,16 @@
   box-shadow: 0 6px 20px rgba(123, 94, 255, 0.3);
 }
 
-.cta-wrapper { text-align: center; margin-top: 20px; }
+/* The start button stays visible while scrolling through the skills */
+.cta-wrapper { position: sticky; bottom: 16px; z-index: 5; text-align: center; margin-top: 20px; }
+.cta-wrapper .btn-primary { box-shadow: 0 8px 24px rgba(91, 63, 217, 0.35); }
+
+@media (max-width: 600px) {
+  .page { padding: 16px 14px; }
+  .home-hero { flex-direction: column-reverse; text-align: center; padding: 24px 18px; }
+  .hero-title { font-size: 24px; }
+  .stats-row { justify-content: center; }
+  .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .skill-card-home { padding: 16px 10px; min-height: 190px; text-align: center; }
+  .skill-icon-home img { width: 100px; }
+}

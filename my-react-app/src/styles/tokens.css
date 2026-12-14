@@ -166,3 +166,28 @@ body {
 .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(91, 63, 217, 0.35); }
 .back-btn { background: #fff; border: 1.5px solid var(--border); color: var(--text); padding: 9px 18px; border-radius: 30px; cursor: pointer; font-weight: 700; font-size: 13px; transition: all 0.2s; font-family: 'Nunito', sans-serif; box-shadow: var(--shadow); }
 .back-btn:hover { border-color: var(--purple); color: var(--purple); }
+
+/* ── SMALL SCREENS: the sidebar becomes a bottom bar ── */
+@media (max-width: 800px) {
+  .main { margin-left: 0; min-width: 0; padding-bottom: 68px; }
+  .sidebar {
+    top: auto; right: 0; width: auto; height: 68px;
+    flex-direction: row; padding: 0; overflow-x: auto;
+    border-right: none; border-top: 1.5px solid var(--border);
+  }
+  .sidebar-logo, .sidebar-profile, .nav-label { display: none; }
+  .nav-section { display: flex; flex: 1; justify-content: space-around; gap: 4px; padding: 6px; }
+  .nav-item { flex-direction: column; justify-content: center; gap: 2px; margin: 0 !important; padding: 4px 8px; font-size: 11px; white-space: nowrap; }
+  .nav-item.active::before { display: none; }
+  .nav-icon img { width: 22px; }
+  .nav-badge { position: absolute; top: 0; right: 0; margin: 0; }
+  .topbar { padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
+  .topbar-stats { gap: 6px; flex-wrap: wrap; }
+  .page { padding: 16px 14px; }
+}
+
+/* Phones: icons only, so all the links fit in the bar */
+@media (max-width: 500px) {
+  .nav-item > span:not(.nav-icon):not(.nav-badge) { display: none; }
+  .nav-item { padding: 6px; }
+}
